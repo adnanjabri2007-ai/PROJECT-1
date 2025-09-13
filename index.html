@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Assistant AI</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f0f4f8, #c8d1da);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            width: 100%;
+            background-color: #4a69bd; /* Deep blue navbar */
+            padding: 15px 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .nav-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #a4c0fd; /* Light blue on hover */
+            transform: translateY(-2px);
+        }
+
+        /* Chatbot container positioning */
+        #chatbot-container {
+            margin-top: 100px; /* Space for the fixed navbar */
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+            border: 1px solid #e0e6ed;
+        }
+        
+        /* Existing CSS for the chatbot interface remains the same */
+        #chat-header {
+            background-color: #4a69bd;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border-bottom: 3px solid #3b508d;
+        }
+        #chat-window {
+            flex-grow: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background-color: #eef1f4;
+        }
+        .message {
+            max-width: 85%;
+            padding: 15px 22px;
+            border-radius: 25px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            font-size: 1rem;
+        }
+        .user-message {
+            background-color: #007bff;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .bot-message {
+            background-color: #f7f7f7;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        #chat-input-form {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #dcdcdc;
+            background-color: white;
+            align-items: center;
+        }
+        #user-input {
+            flex-grow: 1;
+            padding: 12px 20px;
+            border: 1px solid #c0c0c0;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        #user-input:focus {
+            border-color: #4a69bd;
+            box-shadow: 0 0 5px rgba(74, 105, 189, 0.5);
+        }
+        #send-button {
+            padding: 12px 25px;
+            border: none;
+            background-color: #4a69bd;
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 1rem;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        #send-button:hover {
+            background-color: #3b508d;
+            transform: translateY(-1px);
+        }
+        #send-button:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-logo">CampusConnect</div>
+    <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Services</a></li>
+        <li><a href="#">Events</a></li>
+        <li><a href="#">About Us</a></li>
+    </ul>
+</nav>
+
+<div id="chatbot-container">
+    <div id="chat-header">
+        Campus Assistant Bot 🤖
+    </div>
+    <div id="chat-window">
+        <div class="message bot-message">
+            Hello! I'm your Campus Assistant. How can I help you today?
+        </div>
+    </div>
+    <form id="chat-input-form">
+        <input type="text" id="user-input" placeholder="Ask about schedules, events, and more...">
+        <button type="submit" id="send-button">Send</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById('chat-input-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const userInputElement = document.getElementById('user-input');
+        const userQuery = userInputElement.value.trim();
+
+        if (!userQuery) return;
+
+        appendMessage(userQuery, 'user-message');
+        userInputElement.value = '';
+
+        try {
+            const response = await fetch('/query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: userQuery })
+            });
+
+            if (!response.ok) {
+                throw new Error('Server responded with an error!');
+            }
+
+            const data = await response.json();
+            appendMessage(data.response, 'bot-message');
+        } catch (error) {
+            console.error('Error:', error);
+            appendMessage('Oops! I ran into an issue. Please try again.', 'bot-message');
+        }
+    });
+
+    function appendMessage(text, senderClass) {
+        const chatWindow = document.getElementById('chat-window');
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message', senderClass);
+        messageDiv.textContent = text;
+        chatWindow.appendChild(messageDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
